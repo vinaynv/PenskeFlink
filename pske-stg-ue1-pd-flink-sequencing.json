@@ -1,0 +1,250 @@
+{
+    "ApplicationCodeConfigurationUpdate": {
+        "CodeContentUpdate": {
+            "S3ContentLocationUpdate": {
+                "BucketARNUpdate": "arn:aws:s3:::pske-stg-pd-app-us-east-1",
+                "FileKeyUpdate": "flink/pske-stg-ue1-pd-flink-sequencing/code/application.zip"
+            }
+        }
+    },
+    "EnvironmentPropertyUpdates": {
+        "PropertyGroups": [
+            {
+                "PropertyGroupId": "kinesis.analytics.flink.run.options",
+                "PropertyMap": {
+                    "jarfile": "lib/pyflink-dependencies.jar",
+                    "python": "main.py",
+                    "pyFiles": "build/python/"
+                }
+            },
+            {
+                "PropertyGroupId": "IcebergTable0",
+                "PropertyMap": {
+                    "aws.region": "us-east-1",
+                    "catalog.name": "glue_catalog",
+                    "database.name": "ptl_pro_diag",
+                    "table.name": "de_pd_flink_fault_odometer_time_sequence",
+                    "warehouse.path": "s3://pske-stg-pd-app-us-east-1/PD2/iceberg/tables/",
+                    "source_metadata_table_name": "d_scenarios_metadata",
+                    "source_meta_scenarios_profile_id_master": "d_source_meta_scenarios_profile_id_master"
+                }
+            },
+            {
+                "PropertyGroupId": "FlinkApplicationProperties",
+                "PropertyMap": {
+                    "JOB_TYPE": "fault_datastream"
+                }
+            },
+
+            {
+                "PropertyGroupId": "config_filters",
+                "PropertyMap": {
+                    "std_unit_master_source_data_filter": " unit_engine_make IN ('DET', 'CUM', 'VOL', 'IHC', 'HIN') AND unit_category IN ('TRUCK', 'TRACTOR') AND unit_make_code IN ('FTL', 'VOL', 'IHC', 'HIN') AND contract_group = 'P' AND unit_corp_cd IN ('HPTL', '2000')",
+                    "std_fc_master_source_data_filter": " component_oem IN ('DET', 'CUM', 'VOL', 'IHC', 'HIN', '*') AND sys_cd IN ('041', '042', '043', '044', '045') AND fault_cd_type IN ('SPN', 'OBDII') AND fault_cd_cmpnt = 'ENGINE'",
+                    "std_fault_event_source_data_filter": "  processingMetadata.providerCode IN ('gtb','zon','sam', 'pfs','rdc','omn','xrs','dml','nav','zo2') AND ((vehiclePerformanceAttributes.faultAttributes.obdii IS NOT NULL AND vehiclePerformanceAttributes.faultAttributes.obdii <> '' AND LOWER(vehiclePerformanceAttributes.faultAttributes.obdii) <> 'tsp_na') OR (vehiclePerformanceAttributes.faultAttributes.spn IS NOT NULL AND vehiclePerformanceAttributes.faultAttributes.fmi IS NOT NULL))",
+                    "std_odometer_source_data_filter": " processingMetadata.providerCode IN ('gtb','zon','sam', 'pfs','rdc','omn','xrs','dml','nav','zo2') AND processingMetadata.vin IS NOT NULL AND event_time_ts IS NOT NULL AND locationExtension.odometer IS NOT NULL "
+                }
+            },
+            {
+                "PropertyGroupId": "event_data_retention_filter",
+                "PropertyMap": {
+                    "event_data_retention_filter_value": " AND TO_TIMESTAMP_LTZ(processingMetadata.eventTime, 3) >= CURRENT_TIMESTAMP - INTERVAL '10' DAY"
+                }
+            },
+            {
+                "PropertyGroupId": "config_params",
+                "PropertyMap": {
+                    "std_odometer_aggregation_window": " INTERVAL '1' HOUR ",
+                    "std_event_time_odometer_interval_ms": " 10800000 "
+                }
+            },
+            {
+                "PropertyGroupId": "kafka_source_offset_config",
+                "PropertyMap": {
+                    "standardized_events_startup_mode": "latest-offset",
+                    "incident_startup_mode": "earliest-offset"
+                }
+            },
+            {
+                "PropertyGroupId": "kafka_source_group_id",
+                "PropertyMap": {
+                    "standardized_events_group_id": "standardized-events-group-2",
+                    "incident_group_id": "incident-group-2"
+                }
+            },
+            {
+                "PropertyGroupId": "kafka_config",
+                "PropertyMap": {
+                     "secret_name": "bde/stg/kafka_bootstrap",
+                     "security_protocol": "SASL_SSL",
+                     "sasl_mechanism": "PLAIN"
+                }
+            },
+            {
+                "PropertyGroupId": "config_general",
+                "PropertyMap": {
+                    "base_arn": "arn:aws:secretsmanager:us-east-1:820588696242:secret",
+                    "app_region": "us-east-1"
+
+                }
+            },
+            {
+                "PropertyGroupId": "schema_registry_config",
+                "PropertyMap": {
+                    "secret_name": "bde/stg/kafka_schema_reg"
+                }
+            },
+            {
+                "PropertyGroupId": "topics",
+                "PropertyMap": {
+                    "input_edw_ro_rc_merge_event": "edw_ro_rc_merge_event",
+                    "input_unit_fault_odometer_events": "de_pd_ptl_standardized_enriched_events",
+                    "output_fault_odometer_time_sequence_matched": "de_pd_ptl_scenario_matched_sequence",
+                    "output_fault_odometer_time_sequence_unmatched": "de_pd_ptl_scenario_unmatched_sequence",
+                    "output_scenario_join_intermediate": "de_pd_event_scenario_join_interm",
+                    "output_join_scenario_matched_intermediate": "de_pd_join_scenario_matched_interm",
+                    "output_grp_scenario_matched_intermediate": "de_pd_grp_scenario_matched_interm",
+                    "output_final_event_scenario_join_intermediate": "de_pd_final_event_scenario_join_interm"
+                }
+            },
+            {
+                "PropertyGroupId": "iceberg_config",
+                "PropertyMap": {
+                    "catalog_name": "awsdatacatalog",
+                    "database_name": "ptl_pro_diag",
+                    "table_name": "de_pd_flink_fault_odometer_time_sequence",
+                    "warehouse_path": "s3://pske-stg-pd-app-us-east-1/PD2/iceberg/tables/",
+                    "region": "us-east-1",
+                    "partition_buckets": "16",
+                    "source_metadata_table_name": "d_scenarios_metadata",
+                    "source_meta_scenarios_profile_id_master": "d_source_meta_scenarios_profile_id_master"
+                }
+            },
+            {
+                "PropertyGroupId": "CHECKPOINT_CONFIG",
+                "PropertyMap": {
+                    "ConfigurationType": "CUSTOM",
+                    "mode": "EXACTLY_ONCE",
+                    "interval": "300s",
+                    "min_pause": "60s",
+                    "timeout": "20 min",
+                    "tolerable_failed_checkpoints": "5",
+                    "unaligned_enabled": "true",
+                    "aligned_checkpoint_timeout": "30s",
+                    "externalized_checkpoint_retention": "RETAIN_ON_CANCELLATION",
+                    "max_concurrent_checkpoints": "1",
+                    "state.checkpoints.num-retained": "3"
+                }
+            },
+            {
+                "PropertyGroupId": "RESTART_STRATEGY_CONFIG",
+                "PropertyMap": {
+                    "strategy": "exponential-delay",
+                    "initial_backoff": "10s",
+                    "max_backoff": "2 min"
+                }
+            },
+            {
+                "PropertyGroupId": "MINI_BATCH_CONFIG",
+                "PropertyMap": {
+                    "enabled": "true",
+                    "allow_latency": "200ms",
+                    "size": "5000"
+                }
+            },
+            {
+                "PropertyGroupId": "PYFLINK_PERFORMANCE_CONFIG",
+                "PropertyMap": {
+                    "managed_memory": "true",
+                    "arrow_batch_size": "10000",
+                    "bundle_size": "100000",
+                    "bundle_time": "1000"
+                }
+            },
+            {
+                "PropertyGroupId": "ROCKSDB_CONFIG",
+                "PropertyMap": {
+                    "type": "rocksdb",
+                    "incremental": "true",
+                    "memory_managed": "true",
+                    "memory_write_buffer_ratio": "0.4",
+                    "memory_high_prio_pool_ratio": "0.1",
+                    "memory_fixed_per_slot": "true",
+                    "metrics_estimate_num_keys": "true",
+                    "metrics_estimate_live_data_size": "true",
+                    "metrics_cur_size_active_mem_table": "true",
+                    "metrics_cur_size_all_mem_tables": "true",
+                    "metrics_block_cache_usage": "true",
+                    "compaction_level_use_dynamic_size": "true"
+                }
+            },
+            {
+                "PropertyGroupId": "STATE_TTL_CONFIG",
+                "PropertyMap": {
+                    "enabled": "true",
+                    "ttl": "1 h"
+                }
+            },
+            {
+                "PropertyGroupId": "METRICS_CONFIG",
+                "PropertyMap": {
+                    "latency_interval": "2 s",
+                    "latency_history_size": "128",
+                    "scope_operator": "<host>.<tm_id>.<job_name>.<operator_name>.<subtask_index>"
+                }
+            },
+            {
+                "PropertyGroupId": "events_watermark",
+                "PropertyMap": {
+                    "interval_value": "0",
+                    "interval_unit": "SECOND"
+                }
+            },
+            {
+                "PropertyGroupId": "odometer_watermark",
+                "PropertyMap": {
+                    "interval_value": "0",
+                    "interval_unit": "SECOND"
+                }
+            },
+            {
+                "PropertyGroupId": "units_watermark",
+                "PropertyMap": {
+                    "interval_value": "1",
+                    "interval_unit": "SECOND"
+                }
+            },
+            {
+                "PropertyGroupId": "iceberg_monitor_interval",
+                "PropertyMap": {
+                    "d_unit_iceberg_monitor_interval": "1h",
+                    "d_fc_master_iceberg_monitor_interval": "1h",
+                    "d_odometer_iceberg_monitor_interval": "1h",
+                    "d_scenario_match_iceberg_monitor_interval": "1h"
+
+                }
+            }
+        ]
+    },
+    "FlinkApplicationConfigurationUpdate": {
+      "ParallelismConfigurationUpdate": {
+        "ParallelismUpdate": 48,
+        "ParallelismPerKPUUpdate": 1,
+        "AutoScalingEnabledUpdate": false
+      },
+      "CheckpointConfigurationUpdate": {
+          "ConfigurationTypeUpdate": "CUSTOM",
+          "CheckpointingEnabledUpdate": true,
+          "CheckpointIntervalUpdate": 300000,
+          "MinPauseBetweenCheckpointsUpdate": 60000
+        },
+      "MonitoringConfigurationUpdate": {
+          "ConfigurationTypeUpdate": "CUSTOM",
+          "MetricsLevelUpdate": "APPLICATION",
+          "LogLevelUpdate": "INFO"
+      }
+    },
+    "ApplicationSnapshotConfigurationUpdate": {
+      "SnapshotsEnabledUpdate": true
+    }
+}
